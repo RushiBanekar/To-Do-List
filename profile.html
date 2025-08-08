@@ -40,16 +40,30 @@
         .profile-card .profile-value {
             margin-bottom: 12px;
         }
+        .profile-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            justify-content: center;
+        }
         .profile-card button {
             background: #f6be00;
             color: #232946;
             border: none;
-            border-radius: 8px;
-            padding: 12px 0;
-            font-size: 1.1em;
+            border-radius: 6px;
+            padding: 10px 24px;
+            font-size: 1em;
             font-weight: bold;
             cursor: pointer;
-            margin-top: 10px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .logout-btn {
+            background: #f44336 !important;
+            color: white !important;
+        }
+        .logout-btn:hover {
+            background: #d32f2f !important;
+            color: white !important;
         }
         .modal-bg {
             position: fixed;
@@ -134,7 +148,10 @@
 <div class="profile-value" id="profileYear" style="display:none;"></div>
 <div class="profile-value" id="profileBranch" style="display:none;"></div>
                     </div>
-                    <button id="createProfileBtn">Create Profile</button>
+                    <div class="profile-buttons">
+                        <button id="createProfileBtn">Create Profile</button>
+                        <button id="logoutBtn" class="logout-btn">Logout</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -246,6 +263,26 @@
             window.location.href = 'task-history.html';
         };
 
+        // Logout button functionality
+        document.getElementById('logoutBtn').onclick = function() {
+            if (window.authSystem) {
+                // Use the authentication system logout
+                if (confirm('Are you sure you want to logout?')) {
+                    window.authSystem.logout();
+                    alert('You have been logged out successfully!');
+                    window.location.href = 'login.html';
+                }
+            } else {
+                // Fallback logout
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.removeItem('todo_loggedin');
+                    localStorage.removeItem('taskish_user_session');
+                    alert('You have been logged out successfully!');
+                    window.location.href = 'login.html';
+                }
+            }
+        };
+
         // Make Save/Cancel use login-btn but smaller
         document.getElementById('saveProfileBtn').className = 'login-btn';
         document.getElementById('saveProfileBtn').style.padding = '7px 16px';
@@ -256,5 +293,6 @@
         document.getElementById('closeModalBtn').style.fontSize = '0.9em';
         document.getElementById('closeModalBtn').style.borderRadius = '5px';
     </script>
+    <script src="auth.js"></script>
 </body>
 </html>
