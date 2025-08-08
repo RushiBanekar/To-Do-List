@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task History</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .main-box {
+            background: linear-gradient(135deg, #155257 0%, #560e31 100%);
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            flex: 1 1 0;
+            min-width: 0;
+            width: 1200px;
+            margin: 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: calc(100vh - 80px);
+            padding: 18px;
+        }
+        .history-card {
+            color: #fff;
+            height: 100%;
+            overflow-y: auto;
+        }
+        .history-card h2 {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .history-item {
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 8px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-item:hover {
+            background: #444;
+        }
+        .history-date {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .history-summary {
+            color: #ccc;
+            font-size: 0.9em;
+        }
+        .task-details {
+            display: none;
+            margin-top: 12px;
+            padding: 16px;
+            background: #2a2a2a;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+        .task-details.show {
+            display: block;
+        }
+        .detail-task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #444;
+        }
+        .detail-task:last-child {
+            border-bottom: none;
+        }
+        .task-status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .status-completed {
+            background: #4caf50;
+            color: white;
+        }
+        .status-overdue {
+            background: #f44336;
+            color: white;
+        }
+        .status-pending {
+            background: #ff9800;
+            color: white;
+        }
+        .no-history {
+            text-align: center;
+            color: #ccc;
+            font-style: italic;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <span class="header-title", style="margin-left: -120px; font-family: Arial, Helvetica, sans-serif, sans-serif;"><b>Taskish</b>
+            </span>
+            <a href="../To-Do_List/login.html" class="login-btn">Login</a>
+        </div>
+    </header>
+    <div class="container">
+        <div class="side-menu">
+            <button id="profileBtn">Profile</button>
+            <button id="homeBtn">Home</button>
+            <button id="calendarBtn" onclick="window.location.href='calendar.html'">Calendar</button>
+            <button id="historyBtn">Task History</button>
+        </div>
+        <div class="main-content">
+            <div class="main-box">
+                <div class="history-card">
+                    <h2>Task History</h2>
+                    <div id="historyList" class="history-list">
+                        <!-- History items will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation functionality for sidebar buttons
+        document.getElementById('homeBtn').onclick = function() {
+            window.location.href = 'index.html';
+        };
+        document.getElementById('profileBtn').onclick = function() {
+            window.location.href = 'profile.html';
+        };
+        document.getElementById('calendarBtn').onclick = function() {
+            window.location.href = 'index.html';
+        };
+        document.getElementById('historyBtn').onclick = function() {
+            window.location.href = 'task-history.html';
+        };
+
+        // Function to display task history
+        function displayTaskHistory() {
+            const taskHistory = JSON.parse(localStorage.getItem('task_history') || '[]');
+            const historyList = document.getElementById('historyList');
+            
+            if (taskHistory.length === 0) {
+                historyList.innerHTML = '<div class="no-history">No task history available. Save some tasks to see them here!</div>';
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            
+            taskHistory.forEach((entry, index) => {
+                const completedCount = entry.tasks.filter(task => task.status === 'completed').length;
+                const overdueCount = entry.tasks.filter(task => task.status === 'overdue').length;
+                const pendingCount = entry.tasks.filter(task => task.status === 'pending').length;
+                
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = `
+                    <div>
+                        <div class="history-date">${entry.date}</div>
+                        <div class="history-summary">${entry.tasks.length} tasks - ${completedCount} completed, ${pendingCount} pending, ${overdueCount} overdue</div>
+                    </div>
+                    <div style="color: #f6be00;">Click to view details</div>
+                `;
+                
+                // Create task details section
+                const taskDetails = document.createElement('div');
+                taskDetails.className = 'task-details';
+                taskDetails.id = `details-${index}`;
+                
+                if (entry.tasks.length > 0) {
+                    entry.tasks.forEach(task => {
+                        const detailTask = document.createElement('div');
+                        detailTask.className = 'detail-task';
+                        detailTask.innerHTML = `
+                            <div>
+                                <strong>${task.subject}</strong>
+                                <div style="font-size: 0.9em; color: #ccc;">${task.project || 'No Project'} - Due: ${formatDate(task.date)}</div>
+                            </div>
+                            <span class="task-status status-${task.status}">${task.status.toUpperCase()}</span>
+                        `;
+                        taskDetails.appendChild(detailTask);
+                    });
+                } else {
+                    taskDetails.innerHTML = '<div style="text-align: center; color: #ccc;">No tasks were saved on this date.</div>';
+                }
+                
+                // Add click handler to toggle details
+                historyItem.onclick = function() {
+                    const isVisible = taskDetails.classList.contains('show');
+                    // Hide all other details
+                    document.querySelectorAll('.task-details').forEach(detail => {
+                        detail.classList.remove('show');
+                    });
+                    // Toggle current details
+                    if (!isVisible) {
+                        taskDetails.classList.add('show');
+                    }
+                };
+                
+                historyList.appendChild(historyItem);
+                historyList.appendChild(taskDetails);
+            });
+        }
+
+        // Function to format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        // Initialize history display on page load
+        window.addEventListener('load', function() {
+            displayTaskHistory();
+        });
+    </script>
+</body>
+</html>

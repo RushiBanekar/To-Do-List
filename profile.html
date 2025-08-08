@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .profile-center {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+        .profile-card {
+            background: linear-gradient(90deg, #155257 0%, #560e31 100%);
+            border-radius: 16px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+            padding: 38px 36px 28px 36px;
+            min-width: 340px;
+            color: #fff;
+            border: 2px solid #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .profile-card h2 {
+            margin-bottom: 22px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .profile-card .profile-info {
+            margin-bottom: 18px;
+        }
+        .profile-card .profile-label {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .profile-card .profile-value {
+            margin-bottom: 12px;
+        }
+        .profile-card button {
+            background: #f6be00;
+            color: #232946;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 0;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .modal-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            background: linear-gradient(90deg, #155257 0%, #560e31 100%);
+            border-radius: 16px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+            padding: 32px 28px 24px 28px;
+            min-width: 320px;
+            color: #fff;
+            border: 2px solid #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .modal label {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .modal input {
+            margin-bottom: 14px;
+            padding: 9px 10px;
+            border-radius: 7px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+        .modal .modal-actions {
+            display: flex;
+            justify-content: center;
+            margin-left: 0;
+        }
+        /* Style for the close button */
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff; /* Sets the color to white */
+            background: none;
+            border: none;
+            cursor: pointer;
+            z-index: 10; /* Ensures the button is on top of other content */
+            padding: 0;
+        }
+        .modal .modal-actions button {
+            min-width: 100px;
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <span class="header-title", style="margin-left: -120px; font-family: Arial, Helvetica, sans-serif, sans-serif;"><b>Taskish</b>
+            </span>
+            <a href="../To-Do_List/login.html" class="login-btn">Login</a>
+        </div>
+    </header>
+    <div class="container">
+        <div class="side-menu">
+            <button id="profileBtn">Profile</button>
+            <button id="homeBtn">Home</button>
+            <button id="calendarBtn" onclick="window.location.href='calendar.html'">Calendar</button>
+            <button id="historyBtn">Task History</button>
+        </div>
+        <div class="main-content">
+            <div class="profile-center">
+                <div class="profile-card">
+                    <h2>Profile</h2>
+                    <div class="profile-info">
+                        <div class="profile-value" id="profileName">Name: John Doe</div>
+                        <div class="profile-label">Email: <span id="profileEmail">john@example.com</span></div>
+                        <br>
+<div class="profile-value" id="profilePhone" style="display:none;"></div>
+<div class="profile-value" id="profileYear" style="display:none;"></div>
+<div class="profile-value" id="profileBranch" style="display:none;"></div>
+                    </div>
+                    <button id="createProfileBtn">Create Profile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-bg" id="modalBg">
+        <div class="modal" style="position:relative;">
+            <button class="modal-close" id="closeModalBtn" title="Close">&times;</button>
+            <h3 style="text-align:center; margin-bottom:18px;">Create Profile</h3>
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="Enter phone number">
+            <label for="year">College Year</label>
+            <input type="text" id="year" placeholder="e.g. 2nd Year">
+            <label for="branch">Branch</label>
+            <input type="text" id="branch" placeholder="e.g. CSE">
+            <div class="modal-actions">
+                <button id="saveProfileBtn">Save</button>
+            </div>
+        </div>
+    </div>
+    </div>
+    <script>
+        // Set profile info from localStorage
+        window.onload = function() {
+            var user = JSON.parse(localStorage.getItem('todo_loggedin'));
+            if (user) {
+                document.getElementById('profileName').textContent = user.name || '';
+                document.getElementById('profileEmail').textContent = user.email || '';
+            }
+        };
+        // Modal open/close logic
+        document.getElementById('createProfileBtn').onclick = function() {
+            document.getElementById('modalBg').style.display = 'flex';
+        };
+        document.getElementById('closeModalBtn').onclick = function() {
+            document.getElementById('modalBg').style.display = 'none';
+        };
+        // Save logic for Save button
+        document.getElementById('saveProfileBtn').onclick = function() {
+            var phone = document.getElementById('phone').value.trim();
+            var year = document.getElementById('year').value.trim();
+            var branch = document.getElementById('branch').value.trim();
+            var user = JSON.parse(localStorage.getItem('todo_loggedin'));
+            if (user) {
+                user.phone = phone;
+                user.year = year;
+                user.branch = branch;
+                localStorage.setItem('todo_loggedin', JSON.stringify(user));
+                // Also update in todo_users
+                var users = JSON.parse(localStorage.getItem('todo_users') || '[]');
+                var idx = users.findIndex(u => u.email === user.email);
+                if (idx !== -1) {
+                    users[idx] = user;
+                    localStorage.setItem('todo_users', JSON.stringify(users));
+                }
+                // Update display
+                if (user.phone) {
+                    document.getElementById('profilePhone').textContent = 'Phone: ' + user.phone;
+                    document.getElementById('profilePhone').style.display = '';
+                }
+                if (user.year) {
+                    document.getElementById('profileYear').textContent = 'Year: ' + user.year;
+                    document.getElementById('profileYear').style.display = '';
+                }
+                if (user.branch) {
+                    document.getElementById('profileBranch').textContent = 'Branch: ' + user.branch;
+                    document.getElementById('profileBranch').style.display = '';
+                }
+            }
+            document.getElementById('modalBg').style.display = 'none';
+        };
+        // On load, also set profile fields if present
+        window.onload = function() {
+            var user = JSON.parse(localStorage.getItem('todo_loggedin'));
+            if (user) {
+                document.getElementById('profileName').textContent = user.name ? 'Name: ' + user.name : '';
+                document.getElementById('profileEmail').textContent = user.email ? user.email : '';
+                if (user.phone) {
+                    document.getElementById('profilePhone').textContent = 'Phone: ' + user.phone;
+                    document.getElementById('profilePhone').style.display = '';
+                } else {
+                    document.getElementById('profilePhone').style.display = 'none';
+                }
+                if (user.year) {
+                    document.getElementById('profileYear').textContent = 'Year: ' + user.year;
+                    document.getElementById('profileYear').style.display = '';
+                } else {
+                    document.getElementById('profileYear').style.display = 'none';
+                }
+                if (user.branch) {
+                    document.getElementById('profileBranch').textContent = 'Branch: ' + user.branch;
+                    document.getElementById('profileBranch').style.display = '';
+                } else {
+                    document.getElementById('profileBranch').style.display = 'none';
+                }
+            }
+        };
+        // Navigation functionality for sidebar buttons
+        document.getElementById('homeBtn').onclick = function() {
+            window.location.href = 'index.html';
+        };
+        document.getElementById('profileBtn').onclick = function() {
+            window.location.href = 'profile.html';
+        };
+        document.getElementById('calendarBtn').onclick = function() {
+            // Create calendar.html if it doesn't exist, for now redirect to index
+            window.location.href = 'index.html';
+        };
+        document.getElementById('historyBtn').onclick = function() {
+            window.location.href = 'task-history.html';
+        };
+
+        // Make Save/Cancel use login-btn but smaller
+        document.getElementById('saveProfileBtn').className = 'login-btn';
+        document.getElementById('saveProfileBtn').style.padding = '7px 16px';
+        document.getElementById('saveProfileBtn').style.fontSize = '0.9em';
+        document.getElementById('saveProfileBtn').style.borderRadius = '5px';
+        document.getElementById('closeModalBtn').className = 'login-btn';
+        document.getElementById('closeModalBtn').style.padding = '7px 16px';
+        document.getElementById('closeModalBtn').style.fontSize = '0.9em';
+        document.getElementById('closeModalBtn').style.borderRadius = '5px';
+    </script>
+</body>
+</html>

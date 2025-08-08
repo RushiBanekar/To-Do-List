@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: #000; }
+        .auth-center {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+        .auth-card {
+            background: linear-gradient(90deg, #155257 0%, #560e31 100%);
+            border-radius: 16px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+            padding: 38px 36px 28px 36px;
+            min-width: 340px;
+            color: #fff;
+            border: 2px solid #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .auth-card h2 {
+            margin-bottom: 22px;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .auth-card label {
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+        .auth-card input {
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+        .auth-card button {
+            background: #f6be00;
+            color: #232946;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 0;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .auth-card .signup-link {
+            margin-top: 18px;
+            text-align: center;
+        }
+        .auth-card .signup-link a {
+            color: #f6be00;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-content">
+            <span class="header-title", style="margin-left: -120px; font-family: Arial, Helvetica, sans-serif, sans-serif;"><b>Taskish</b>
+            </span>
+            <a href="../To-Do_List/login.html" class="login-btn">Login</a>
+        </div>
+    </header>
+    <div class="auth-center">
+        <form class="auth-card" id="loginForm" autocomplete="off">
+            <h2>Login</h2>
+            <label for="email">Email</label>
+            <input type="email" id="email" required autocomplete="username">
+            <label for="password">Password</label>
+            <input type="password" id="password" required autocomplete="current-password">
+            <button type="submit" tabindex="0">Login</button>
+            <div class="signup-link">
+                Not registered? <a href="signup.html">Sign up</a>
+            </div>
+        </form>
+    </div>
+    <script src="login.js"></script>
+</body>
+</html>
